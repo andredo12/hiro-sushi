@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hiro Sushi · Pide en línea</title>
+<meta name="claude:search" content="Sitio web elegante de un restaurante de sushi con estilo japonés blanco: menú por categorías con ilustraciones, carrito, personalización, checkout con recoger o domicilio, pago con tarjeta simulado y seguimiento del pedido. Incluye una vista del restaurante con el tablero de pedidos. Parecido a la página de un restaurante japonés fino con pedidos en línea.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a calm, refined Japanese dining room, quiet confidence, warm Spanish
+   IDEA washi paper and a red hanko seal: white space, ink lines, one vermilion accent
+   PICTURE a black lacquer tray of rolls and nigiri resting on a red sun, seigaiha waves beneath
+   COLOUR washi #fbf9f4 ground, sumi ink #1b1a18 text, beni #b3262d accent, kinari #f2ede3 panels
+   TYPE Shippori Mincho display serif + Zen Kaku Gothic New text
+   LAYOUT laptop: nav, hero split text/tray with vertical kana; phone: tray, title, order button, list menu */
+:root{color-scheme:light dark;--paper:light-dark(#fbf9f4,#141312);--panel:light-dark(#f2ede3,#1d1b19);--card:light-dark(#ffffff,#1a1917);--ink:light-dark(#1b1a18,#f1ece2);--mute:light-dark(#6f6a62,#a8a196);--line:light-dark(#e4ddd0,#302d29);--beni:#b3262d;--beni2:#951d23;--serif:"Shippori Mincho","Noto Serif JP",Georgia,serif;--sans:"Zen Kaku Gothic New",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;margin:0;text-wrap:balance;letter-spacing:.01em}
+button{font:inherit;cursor:pointer;color:inherit}
+.band{padding:clamp(56px,8vw,112px) max(5vw,18px)}
+.wrap{max-width:1180px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 28px;border:1px solid var(--ink);border-radius:2px;background:var(--ink);color:var(--paper);font-weight:700;font-size:14px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;transition:background .2s,color .2s,border-color .2s}
+.btn:hover{background:var(--beni);border-color:var(--beni);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.red{background:var(--beni);border-color:var(--beni);color:#fff}
+.btn.red:hover{background:var(--beni2);border-color:var(--beni2)}
+:focus-visible{outline:2px solid var(--beni);outline-offset:3px}
+.eyebrow{display:flex;align-items:center;gap:14px;color:var(--beni);font-size:13px;font-weight:700;letter-spacing:.22em;text-transform:uppercase}
+.eyebrow::before{content:"";width:36px;height:1px;background:var(--beni)}
+.sechead{display:grid;justify-items:center;text-align:center;gap:12px;margin-bottom:clamp(36px,5vw,56px)}
+.sechead .num{font-family:var(--serif);color:var(--beni);font-size:22px}
+.sechead h2{font-size:clamp(32px,4.4vw,50px)}
+.sechead p{margin:0;color:var(--mute);max-width:52ch}
+.sechead .rule{width:56px;height:1px;background:var(--beni)}
+.seal{display:grid;place-items:center;width:42px;height:42px;background:var(--beni);color:#fff;font-family:var(--serif);font-weight:700;font-size:22px;border-radius:3px;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;padding:12px max(5vw,18px);max-width:none}
+.logo{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none}
+.logo b{display:block;font-family:var(--serif);font-weight:700;font-size:20px;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;line-height:1.1}
+.logo small{display:block;font-size:11px;letter-spacing:.2em;color:var(--mute);text-transform:uppercase}
+.nav nav{display:flex;gap:4px}
+.nav nav a{color:var(--ink);text-decoration:none;padding:10px 14px;font-size:14px;letter-spacing:.12em;text-transform:uppercase;position:relative}
+.nav nav a::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:1px;background:var(--beni);transform:scaleX(0);transition:transform .2s}
+.nav nav a:hover::after{transform:scaleX(1)}
+.navr{display:flex;align-items:center;gap:12px;justify-content:flex-end}
+.viewsw{display:flex;border:1px solid var(--line);border-radius:2px;padding:3px}
+.viewsw button{border:0;background:none;color:var(--mute);font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:7px 12px;border-radius:1px}
+.viewsw button.on{background:var(--ink);color:var(--paper)}
+.cartbtn{white-space:nowrap;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:2px;background:transparent;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.cartbtn:hover{background:var(--ink);color:var(--paper)}
+.cartbtn i{font-style:normal;background:var(--beni);color:#fff;min-width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;letter-spacing:0}
+@media(max-width:980px){.nav nav{display:none}.nav .wrap{grid-template-columns:1fr auto}}
+@media(max-width:520px){.logo small{display:none}.logo b{font-size:15px;letter-spacing:.06em}.logo{gap:8px}.cartbtn{padding:0 12px}.seal{width:36px;height:36px;font-size:19px}.cartbtn span{display:none}.viewsw button{padding:6px 8px;font-size:11px}.nav .wrap{gap:8px}}
+@media(max-width:340px){.logo b{display:none}}
+</style>
+<div style="background:#1b1a18;color:#fff;text-align:center;font-size:13px;padding:8px 14px;letter-spacing:.04em">Versión de muestra para Hiro Sushi · los pedidos y pagos de esta página no son reales · <a href="profit/" style="color:#f7c6b8">Ver cómo funciona PROFIT</a></div>
+<header class="nav"><div class="wrap">
+  <a class="logo" href="#inicio"><span class="seal" aria-hidden="true">寿</span><span><b>Hiro Sushi</b><small>Culiacán · Sinaloa</small></span></a>
+  <nav aria-label="Secciones"><a href="#menu">Menú</a><a href="#combos">Combos</a><a href="#como">Cómo pedir</a><a href="#costos">Costos</a><a href="#ubicacion">Ubicación</a></nav>
+  <div class="navr">
+    <div class="viewsw" role="tablist" aria-label="Vista"><button id="vClient" class="on" role="tab" aria-selected="true">Cliente</button><button id="vShop" role="tab" aria-selected="false">Restaurante</button></div>
+    <button class="cartbtn" id="openCart" aria-label="Ver mi pedido"><span>Mi pedido</span><i id="cartCount">0</i></button>
+  </div>
+</div></header>
+
+<main id="clientView">
+<style>
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'%3E%3Cg fill='none' stroke='%23b3262d' stroke-opacity='.16'%3E%3Ccircle cx='24' cy='24' r='22'/%3E%3Ccircle cx='24' cy='24' r='16'/%3E%3Ccircle cx='24' cy='24' r='10'/%3E%3Ccircle cx='0' cy='12' r='22'/%3E%3Ccircle cx='48' cy='12' r='22'/%3E%3C/g%3E%3C/svg%3E");-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000);pointer-events:none}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(24px,4vw,64px);padding:clamp(48px,7vw,100px) max(5vw,18px) clamp(72px,9vw,128px)}
+.hero h1{font-size:clamp(46px,7vw,92px);font-weight:700;line-height:1.04;margin:22px 0 20px}
+.hero h1 em{font-style:normal;color:var(--beni)}
+.hero p.lead{font-size:clamp(17px,1.6vw,19px);color:var(--mute);max-width:40ch;margin:0 0 32px}
+.hero .acts{display:flex;gap:12px;flex-wrap:wrap}
+.facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;margin-top:40px;border-top:1px solid var(--line)}
+.facts div{padding:16px 20px 0;border-left:1px solid var(--line)}
+.facts div:first-child{border-left:0;padding-left:0}
+.facts b{display:block;font-family:var(--serif);font-size:18px;font-weight:600}
+.facts span{font-size:13px;color:var(--mute)}
+.facts .open b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#3f9a5c;margin:0 8px 3px 0}
+.stage{position:relative;display:grid;place-items:center}
+.stage svg{width:100%;max-width:560px;height:auto;display:block}
+.vert{position:absolute;right:-6px;top:6%;writing-mode:vertical-rl;font-family:var(--serif);font-size:15px;letter-spacing:.5em;color:var(--beni)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}.stage{order:-1;max-width:460px;margin:0 auto;width:100%}.vert{display:none}}
+@media(max-width:560px){.facts{grid-template-columns:1fr 1fr}.facts div:nth-child(3){border-left:0;padding-left:0}}
+</style>
+<section class="hero" id="inicio"><div class="wrap">
+  <div>
+    <span class="eyebrow">El mejor sushi de Culiacán</span>
+    <h1>El arte del rollo, <em>hecho al momento</em></h1>
+    <p class="lead">Rollos naturales, empanizados y horneados preparados con ingredientes frescos. Ordena en línea, paga con tarjeta y recógelo o recíbelo en casa.</p>
+    <div class="acts"><a class="btn red" href="#menu">Ordenar ahora</a><a class="btn ghost" href="#ubicacion">Cómo llegar</a></div>
+    <div class="facts">
+      <div class="open"><b>Abierto hoy</b><span>1:00 a 10:00 pm</span></div>
+      <div><b>$100 – $200</b><span>Por persona</span></div>
+      <div><b>Aquiles Serdán</b><span><a href="#ubicacion" style="color:inherit">Ver ubicación</a></span></div>
+    </div>
+  </div>
+  <div class="stage">
+    <span class="vert" aria-hidden="true">ひろ寿司 · 手作り</span>
+    <svg viewBox="0 0 560 440" role="img" aria-label="Charola de laca negra con rollos de sushi, nigiri de salmón y salsa de soya sobre un círculo rojo">
+      <defs>
+        <pattern id="grain" width="9" height="7" patternUnits="userSpaceOnUse"><ellipse cx="3" cy="3" rx="2.6" ry="1.4" fill="#ece4d4"/></pattern>
+        <linearGradient id="lac" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2a2725"/><stop offset="1" stop-color="#0f0e0d"/></linearGradient>
+        <radialGradient id="soy" cx=".4" cy=".35"><stop offset="0" stop-color="#5a2a14"/><stop offset="1" stop-color="#1e0b04"/></radialGradient>
+        <g id="hroll"><circle r="42" fill="#121a15"/><circle r="36" fill="#fffdf8"/><circle r="36" fill="url(#grain)"/><circle r="16" fill="#f07a52"/><path d="M-4-16a16 16 0 0 1 20 12l-16 4z" fill="#8cc47c"/><path d="M-16 4a16 16 0 0 0 12 12l4-16z" fill="#fff1d2"/><ellipse cx="-13" cy="-25" rx="9" ry="4" fill="#fff" opacity=".5"/></g>
+      </defs>
+      <circle cx="300" cy="190" r="168" fill="#b3262d"/>
+      <circle cx="300" cy="190" r="186" fill="none" stroke="#b3262d" stroke-opacity=".3"/>
+      <ellipse cx="280" cy="396" rx="250" ry="22" fill="#000" opacity=".1"/>
+      <path d="M50 296h460l-22 86H72z" fill="url(#lac)"/>
+      <path d="M50 296h460l-4 14H54z" fill="#3a3633"/>
+      <use href="#hroll" transform="translate(126 274)"/><use href="#hroll" transform="translate(218 270)"/><use href="#hroll" transform="translate(310 266)"/>
+      <g transform="translate(426 268) rotate(-6)"><ellipse cx="0" cy="22" rx="62" ry="10" fill="#000" opacity=".25"/><path d="M-58 10q0-22 58-22t58 22v6q-58 10-116 0z" fill="#fffdf8"/><path d="M-60 6q10-34 60-34t60 34q-60 14-120 0z" fill="#f07a52"/><g stroke="#ffd8c6" stroke-width="5" stroke-linecap="round" opacity=".85"><path d="M-38-12l17 22"/><path d="M-9-20l17 26"/><path d="M22-18l15 22"/></g><rect x="-8" y="-22" width="16" height="42" fill="#121a15" rx="2"/></g>
+      <g stroke-linecap="round"><path d="M160 246 L520 156" stroke="#2b2522" stroke-width="7"/><path d="M168 258 L526 172" stroke="#3a312c" stroke-width="7"/></g>
+      <g transform="translate(470 352)"><ellipse rx="46" ry="15" fill="#fffdf8"/><ellipse rx="35" ry="10" fill="url(#soy)"/></g>
+      <path d="M74 292q-22-34 6-58q6 30-6 58z" fill="#7fb36f"/>
+    </svg>
+  </div>
+</div></section>
+
+<style>
+.cats{position:sticky;top:69px;z-index:20;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.cats .scroll{display:flex;align-items:center;gap:6px;padding:6px max(5vw,18px);max-width:1180px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+.cats .scroll::-webkit-scrollbar{display:none}
+.cats button{flex:none;border:0;background:none;padding:12px 14px;font-size:14px;letter-spacing:.08em;color:var(--mute);border-bottom:2px solid transparent}
+.cats button:hover{color:var(--ink)}
+.cats button.on{color:var(--ink);border-bottom-color:var(--beni);font-weight:700}
+.search{flex:none;margin-left:auto;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:0 4px;min-width:210px}
+.search input{border:0;background:none;color:var(--ink);font:inherit;font-size:16px;padding:10px 0;outline:0;width:100%}
+.sample{text-align:center;font-size:13px;color:var(--mute);margin:-28px 0 40px}
+.cathead{display:flex;align-items:baseline;gap:18px;margin:0 0 26px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.cathead h3{font-size:clamp(24px,3vw,32px)}
+.cathead .k{font-family:var(--serif);color:var(--beni);font-size:18px}
+.cathead span:last-child{margin-left:auto;color:var(--mute);font-size:13px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-bottom:64px}
+.dish{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);transition:border-color .2s,box-shadow .2s}
+.dish:hover{border-color:color-mix(in srgb,var(--beni) 45%,var(--line));box-shadow:0 18px 40px -24px #1b1a1840}
+.dish .art{position:relative;aspect-ratio:16/10;background:var(--panel);display:grid;place-items:center;overflow:hidden}
+.dish .art::before{content:"";position:absolute;width:58%;aspect-ratio:1;border-radius:50%;background:var(--paper)}
+.dish .art svg{position:relative;width:44%;height:auto}
+.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.line .th{position:relative;overflow:hidden}
+.tag{z-index:1;position:absolute;top:14px;left:14px;background:var(--card);border:1px solid var(--beni);color:var(--beni);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:4px 10px}
+.tag.out{border-color:var(--mute);color:var(--mute)}
+.dish .body{display:flex;flex-direction:column;gap:8px;padding:20px 22px 22px;flex:1}
+.dh{display:flex;align-items:baseline;gap:10px}
+.dh h3{font-size:21px;font-weight:600}
+.dh .dots{flex:1;min-width:16px;border-bottom:1px dotted var(--mute);opacity:.6;transform:translateY(-5px)}
+.price{font-family:var(--serif);font-weight:700;font-size:20px;white-space:nowrap}
+.dish p{margin:0;color:var(--mute);font-size:14.5px;line-height:1.6;flex:1}
+.add{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;padding:0 18px;border:1px solid var(--ink);background:transparent;border-radius:2px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.add:hover{background:var(--ink);color:var(--paper)}
+.add:disabled{border-color:var(--line);color:var(--mute);cursor:not-allowed;background:none}
+.empty{padding:40px 0;color:var(--mute);text-align:center}
+@media(min-width:621px){.dish{flex-direction:row}.dish .art{width:40%;flex:none;aspect-ratio:auto;min-height:220px}.dish .art::before{width:80%;max-width:170px}.dish .art svg{width:58%;max-width:130px}}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+@media(max-width:620px){
+ .grid{grid-template-columns:1fr;gap:0;margin-bottom:44px}
+ .dish{flex-direction:row;border:0;border-bottom:1px solid var(--line);background:none;padding:16px 0;gap:14px}
+ .dish:hover{box-shadow:none}
+ .dish .art{width:96px;flex:none;aspect-ratio:1;align-self:flex-start}
+ .dish .art::before{width:84%}.dish .art svg{width:72%}
+ .tag{top:auto;bottom:4px;left:4px;right:4px;text-align:center;font-size:9px;padding:2px 4px;letter-spacing:.06em}
+ .dish .body{padding:0;gap:4px}
+ .dh h3{font-size:18px}.price{font-size:17px}
+ .dish p{font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .add{min-height:38px;padding:0 14px;font-size:12px;margin-top:4px}
+ .search{min-width:160px}
+ .cathead{gap:12px}
+}
+</style>
+<nav class="cats" aria-label="Categorías"><div class="scroll" id="cats"></div></nav>
+<section class="band" id="menu"><div class="wrap">
+  <div class="sechead"><span class="num">一</span><h2>Nuestro menú</h2><span class="rule"></span><p>Elige un platillo, personalízalo a tu gusto y agrégalo a tu pedido.</p></div>
+  <p class="sample">Precios de ejemplo; el restaurante los actualiza desde su panel.</p>
+  <div id="menuList"></div>
+</div></section>
+
+<style>
+.combos{background:var(--panel);border-block:1px solid var(--line)}
+.combolist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.combo{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);padding:34px 28px 28px;display:flex;flex-direction:column;gap:10px}
+.combo .big{position:absolute;right:-4px;top:-22px;font-family:var(--serif);font-size:150px;line-height:1;color:var(--beni);opacity:.08;pointer-events:none}
+.combo .lbl{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--beni);font-weight:700}
+.combo b{font-family:var(--serif);font-weight:600;font-size:28px}
+.combo small{color:var(--mute);font-size:15px;flex:1}
+.combo .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:16px;border-top:1px solid var(--line)}
+.combo .price{font-size:24px}
+.combo .add{margin:0}
+@media(max-width:860px){.combolist{grid-template-columns:1fr}}
+</style>
+<section class="band combos" id="combos"><div class="wrap">
+  <div class="sechead"><span class="num">二</span><h2>Disfruta el combo que prefieras</h2><span class="rule"></span><p>Todos los rollos son grandes. Cada combo incluye 1 litro de té.</p></div>
+  <div class="combolist" id="comboList"></div>
+</div></section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.step{padding:36px 28px;border-right:1px solid var(--line);text-align:center}
+.step:last-child{border-right:0}
+.step .k{display:block;font-family:var(--serif);font-size:44px;color:var(--beni);line-height:1;margin-bottom:16px}
+.step b{display:block;font-family:var(--serif);font-size:21px;font-weight:600;margin-bottom:6px}
+.step span{color:var(--mute);font-size:15px}
+@media(max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.step:nth-child(2){border-right:0}.step:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+@media(max-width:480px){.steps{grid-template-columns:1fr}.step{border-right:0;border-bottom:1px solid var(--line)}.step:last-child{border-bottom:0}}
+</style>
+<style>
+.best{background:#161514;color:#fff;text-align:center;position:relative;overflow:hidden}
+.best::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.06'%3E%3Ccircle cx='24' cy='24' r='22'/%3E%3Ccircle cx='24' cy='24' r='16'/%3E%3Ccircle cx='24' cy='24' r='10'/%3E%3Ccircle cx='0' cy='12' r='22'/%3E%3Ccircle cx='48' cy='12' r='22'/%3E%3C/g%3E%3C/svg%3E")}
+.best .wrap{position:relative;display:grid;justify-items:center;gap:18px}
+.best .seal{width:64px;height:64px;font-size:32px}
+.best h2{font-size:clamp(36px,6vw,72px);font-weight:700}
+.best h2 em{font-style:normal;color:#e0464d}
+.best p{margin:0;color:#ffffffb0;max-width:54ch;font-size:clamp(16px,1.5vw,18px)}
+.best .marks{display:flex;flex-wrap:wrap;justify-content:center;gap:0;margin-top:14px;border-top:1px solid #ffffff22}
+.best .marks span{padding:16px 22px 0;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#ffffffd0}
+.best .marks span+span{border-left:1px solid #ffffff22}
+@media(max-width:560px){.best .marks span{padding:12px 10px 0;font-size:11px;letter-spacing:.1em}}
+</style>
+<section class="band best"><div class="wrap">
+  <span class="seal" aria-hidden="true">寿</span>
+  <h2>El mejor sushi <em>de Culiacán</em></h2>
+  <p>Rollos preparados al momento, con camarón, Philadelphia y aguacate de verdad, y el sazón sinaloense que nos distingue.</p>
+  <div class="marks"><span>Recomendado por el 96%</span><span>Hecho al momento</span><span>Sazón sinaloense</span></div>
+  <p style="font-size:13px;color:#ffffff80">96% de 20 opiniones en Facebook</p>
+</div></section>
+
+<style>
+.costs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);background:var(--card)}
+.cost{padding:30px 26px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.cost:last-child{border-right:0}
+.cost small{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--beni);font-weight:700}
+.cost b{font-family:var(--serif);font-size:clamp(26px,2.6vw,34px);font-weight:700;white-space:nowrap}
+.cost span{color:var(--mute);font-size:14.5px}
+.extra{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:24px;border-top:1px solid var(--line)}
+.extra div{padding:18px 20px 0 0}
+.extra dt{font-weight:700}
+.extra dd{margin:2px 0 0;color:var(--mute);font-size:14.5px}
+@media(max-width:860px){.costs{grid-template-columns:repeat(2,minmax(0,1fr))}.cost:nth-child(2){border-right:0}.cost:nth-child(-n+2){border-bottom:1px solid var(--line)}.extra{grid-template-columns:1fr}}
+@media(max-width:420px){.costs{grid-template-columns:1fr}.cost{border-right:0;border-bottom:1px solid var(--line)}.cost:last-child{border-bottom:0}}
+</style>
+<section class="band" id="costos"><div class="wrap">
+  <div class="sechead"><span class="num">三</span><h2>Costos</h2><span class="rule"></span><p>Precios claros, sin sorpresas. Comer en Hiro Sushi cuesta entre $100 y $200 por persona.</p></div>
+  <div class="costs">
+    <div class="cost"><small>Rollos</small><b>$139 – $195</b><span>Naturales, empanizados y horneados</span></div>
+    <div class="cost"><small>Entradas</small><b>$45 – $155</b><span>Gohan, Roll-A, chiles rellenos, brochetas, nuggets y dedos de queso</span></div>
+    <div class="cost"><small>Combos</small><b>$150 – $160</b><span>6 combos, todos con litro de té</span></div>
+    <div class="cost"><small>Por persona</small><b>$100 – $200</b><span>Promedio de consumo</span></div>
+  </div>
+  <dl class="extra">
+    <div><dt>Recoger en tienda</dt><dd>Sin costo extra</dd></div>
+    <div><dt>Envío a domicilio</dt><dd>$35 en la zona</dd></div>
+    <div><dt>Formas de pago</dt><dd>Tarjeta en línea, efectivo o tarjeta al recibir</dd></div>
+    <div><dt>Bebidas</dt><dd>Té vaso $12 · litro $15 · refresco 600 ml</dd></div>
+    <div><dt>Extras</dt><dd>Desde $2 (soya, mayonesa, anguila) hasta $15 (guamuchilito, gratinado de tocino y serrano)</dd></div>
+    <div><dt>Nivel de precio</dt><dd>$$ · moderado</dd></div>
+  </dl>
+  <p class="sample" style="margin:22px 0 0">Precios de ejemplo; el restaurante los confirma y actualiza desde su panel.</p>
+</div></section>
+
+<section class="band" id="como"><div class="wrap">
+  <div class="sechead"><span class="num">四</span><h2>Así de fácil pides</h2><span class="rule"></span></div>
+  <div class="steps">
+    <div class="step"><span class="k">一</span><b>Elige</b><span>Tus rollos favoritos, con extras y notas.</span></div>
+    <div class="step"><span class="k">二</span><b>Decide</b><span>Recoger en tienda o a domicilio, y la hora.</span></div>
+    <div class="step"><span class="k">三</span><b>Paga</b><span>Con tarjeta, seguro en Mercado Pago.</span></div>
+    <div class="step"><span class="k">四</span><b>Disfruta</b><span>Te avisamos cuando tu pedido esté listo.</span></div>
+  </div>
+</div></section>
+
+<style>
+.loc{background:var(--panel);border-top:1px solid var(--line)}
+.loc .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.loc .sechead{justify-items:start;text-align:left;margin-bottom:28px}
+.info{margin:0}
+.info>div{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:16px 0;border-top:1px solid var(--line)}
+.info dt{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--beni);font-weight:700;padding-top:3px}
+.info dd{margin:0}
+.info a{color:inherit}
+.hours{display:grid;grid-template-columns:auto auto;gap:2px 22px;width:max-content;max-width:100%}
+.note{display:block;font-size:12.5px;color:var(--mute);margin-top:6px}
+.map{display:block;border:1px solid var(--line);background:var(--card);padding:10px;transition:border-color .2s}.map:hover{border-color:var(--beni)}
+.map svg{width:100%;height:auto;display:block}
+@media(max-width:860px){.loc .wrap{grid-template-columns:1fr}}
+@media(max-width:480px){.info>div{grid-template-columns:1fr;gap:2px}}
+</style>
+<section class="band loc" id="ubicacion"><div class="wrap">
+  <div>
+    <div class="sechead"><span class="num">五</span><h2>Ubicación</h2><span class="rule"></span></div>
+    <dl class="info">
+      <div><dt>Dirección</dt><dd>Calle José Natividad Macías #2423, col. Aquiles Serdán, Culiacán, Sinaloa, C.P. 80190</dd></div>
+      <div><dt>Cómo llegar</dt><dd><a class="btn red" href="https://www.google.com/maps/search/?api=1&amp;query=Hiro+Sushi+Jos%C3%A9+Natividad+Mac%C3%ADas+2423+Aquiles+Serd%C3%A1n+Culiac%C3%A1n+Sinaloa" target="_blank" rel="noopener" style="min-height:44px;padding:0 20px;font-size:12px">Abrir en Google Maps</a></dd></div>
+      <div><dt>Teléfono</dt><dd><a href="tel:+526674554615">+52 667 455 4615</a></dd></div>
+      <div><dt>Correo</dt><dd><a href="mailto:perdido947@hotmail.com">perdido947@hotmail.com</a></dd></div>
+      <div><dt>Facebook</dt><dd><a href="https://www.facebook.com/hirosushi14/" target="_blank" rel="noopener">facebook.com/hirosushi14</a> · también por Messenger</dd></div>
+      <div><dt>Servicios</dt><dd>Comer aquí · Mesas al aire libre · Recoger en tienda · A domicilio</dd></div>
+      <div><dt>Opiniones</dt><dd>Recomendado por el 96% (20 opiniones)</dd></div>
+      <div><dt>Horario</dt><dd><div class="hours"><span>Lunes a jueves</span><span>1:00 – 10:00 pm</span><span>Viernes y sábado</span><span>1:00 – 11:00 pm</span><span>Domingo</span><span>1:00 – 9:00 pm</span></div><span class="note">Horario de ejemplo; confirmar con el restaurante.</span></dd></div>
+    </dl>
+  </div>
+  <a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=Hiro+Sushi+Jos%C3%A9+Natividad+Mac%C3%ADas+2423+Aquiles+Serd%C3%A1n+Culiac%C3%A1n+Sinaloa" target="_blank" rel="noopener" aria-label="Abrir la ubicación de Hiro Sushi en Google Maps">
+    <svg viewBox="0 0 520 380"><rect width="520" height="380" fill="#f6f2ea"/>
+      <g stroke="#e3dccd" stroke-width="20" fill="none"><path d="M-10 96H530"/><path d="M-10 278H530"/><path d="M130-10V390"/><path d="M392-10V390"/></g>
+      <path d="M-10 190 Q260 160 530 206" stroke="#d9d0bf" stroke-width="28" fill="none"/>
+      <g fill="#8a8377" font-family="Zen Kaku Gothic New,sans-serif" font-size="12" letter-spacing="2"><text x="150" y="88">COL. AQUILES SERDÁN</text><text x="16" y="178">J. N. MACÍAS</text></g>
+      <circle cx="268" cy="184" r="54" fill="#b3262d" opacity=".08"/>
+      <path d="M268 196c-14-16-20-25-20-34a20 20 0 1 1 40 0c0 9-6 18-20 34z" fill="#b3262d"/><circle cx="268" cy="162" r="7" fill="#fff"/>
+      <rect x="198" y="212" width="140" height="34" fill="#1b1a18"/><text x="268" y="234" text-anchor="middle" font-family="Shippori Mincho,Georgia,serif" font-size="15" letter-spacing="3" fill="#fff">HIRO SUSHI</text>
+    </svg>
+  </a>
+</div></section>
+
+<style>
+.foot{background:#161514;color:#ffffffa8;font-size:14px;padding:44px max(5vw,18px)}
+.foot .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.foot .logo{color:#fff}
+.foot .logo small{color:#ffffff80}
+.profit{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.06em}
+.profit::before{content:"";width:7px;height:7px;border-radius:50%;background:#4fb873}
+</style>
+<footer class="foot"><div class="wrap">
+  <a class="logo" href="#inicio"><span class="seal" aria-hidden="true">寿</span><span><b>Hiro Sushi</b><small>Culiacán · Sinaloa</small></span></a>
+  <a href="https://www.facebook.com/hirosushi14/" target="_blank" rel="noopener" style="color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8v3h2.6V21z"/></svg>Síguenos en Facebook</a>
+  <span>Pagos seguros con Mercado Pago</span>
+  <span class="profit">Pedidos y ventas conectados con PROFIT</span>
+</div></footer>
+</main>
+
+<style>
+.shop{display:none;padding:48px max(5vw,18px) 80px;max-width:1280px;margin:0 auto}
+.shop.on{display:block}
+.shop .sechead{justify-items:start;text-align:left;margin-bottom:28px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);background:var(--card);margin-bottom:24px}
+.kpi{padding:18px 22px;border-right:1px solid var(--line)}
+.kpi:last-child{border-right:0}
+.kpi small{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.kpi b{display:block;font-family:var(--serif);font-size:32px;font-weight:600;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.col{background:var(--panel);border:1px solid var(--line);padding:14px;min-height:240px}
+.col h4{margin:2px 2px 14px;display:flex;justify-content:space-between;font-family:var(--serif);font-weight:600;font-size:17px}
+.col h4 span{color:var(--beni)}
+.ord{background:var(--card);border:1px solid var(--line);padding:14px;margin-bottom:12px;animation:pop .35s both}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.ord b{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.ord small{display:block;color:var(--mute);margin:4px 0 10px;font-size:13px}
+.pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border:1px solid currentColor;margin:0 6px 4px 0;color:#2f7d49}
+.pill.p{color:var(--mute)}
+.ord button{width:100%;min-height:42px;border:1px solid var(--ink);border-radius:2px;background:var(--ink);color:var(--paper);font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-top:8px}
+.ord button:hover{background:var(--beni);border-color:var(--beni);color:#fff}
+.sync{display:flex;align-items:center;gap:12px;margin-top:20px;padding:16px 20px;border:1px solid var(--line);background:var(--card)}
+.sync::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#3f9a5c;box-shadow:0 0 0 5px #3f9a5c22}
+@media(max-width:900px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(2){border-right:0}.kpi:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+@media(max-width:520px){.cols{grid-template-columns:1fr}.kpi b{font-size:24px}}
+</style>
+<section class="shop" id="shopView" aria-label="Panel del restaurante">
+  <div class="sechead"><span class="eyebrow">Vista del restaurante</span><h2>Pedidos de hoy</h2><p>Así recibe el restaurante cada pedido en tiempo real. Haz un pedido en la vista Cliente y aparecerá aquí.</p></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="cols" id="cols"></div>
+  <div class="sync" id="syncLine"></div>
+</section>
+
+<style>
+.scrim{position:fixed;inset:0;background:#0d0c0b80;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--paper);z-index:41;transform:translateX(105%);transition:transform .28s;display:flex;flex-direction:column;border-left:1px solid var(--line)}
+.drawer.on{transform:none}
+.dhead{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line)}
+.dhead h3{font-size:24px}
+.x{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:2px;background:var(--card);font-size:22px;line-height:1}
+.dbody{flex:1;overflow-y:auto;padding:8px 22px 18px}
+.line{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.line .th{width:56px;height:56px;background:var(--panel);display:grid;place-items:center}
+.line .th svg{width:44px;height:44px}
+.line b{font-family:var(--serif);font-weight:600}
+.line small{display:block;color:var(--mute);font-size:13px}
+.line .price{font-size:16px;text-align:right}
+.qty{display:flex;align-items:center;gap:8px;margin-top:4px}
+.qty button{width:30px;height:30px;border:1px solid var(--line);background:var(--card);border-radius:2px;font-weight:700}
+.lbl2{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);font-weight:700;margin:22px 0 8px}
+.fld{display:flex;flex-direction:column;gap:6px;margin-top:16px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.fld input,.fld textarea{font:inherit;font-size:16px;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:400;padding:12px 14px;border-radius:2px;border:1px solid var(--line);background:var(--card)}
+.fld input:focus,.fld textarea:focus{outline:0;border-color:var(--ink)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line)}
+.seg button{min-height:48px;border:0;background:var(--card);font-size:14px;font-weight:700}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--ink);color:var(--paper)}
+.times{display:flex;gap:6px;flex-wrap:wrap}
+.times button{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:2px;background:var(--card);font-size:14px}
+.times button.on{border-color:var(--beni);color:var(--beni);font-weight:700}
+.tot{padding:18px 22px;border-top:1px solid var(--line);background:var(--card)}
+.tot div{display:flex;justify-content:space-between;font-size:15px;color:var(--mute)}
+.tot div.big{color:var(--ink);font-family:var(--serif);font-size:24px;font-weight:700;margin:8px 0 14px}
+.tot .btn{width:100%}
+.secure{font-size:12.5px;color:var(--mute);text-align:center;margin:10px 0 0}
+.err{color:var(--beni);font-weight:700;font-size:14px;margin-top:12px;min-height:1px}
+</style>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Tu pedido">
+  <div class="dhead"><h3>Tu pedido</h3><button class="x" id="closeCart" aria-label="Cerrar">×</button></div>
+  <div class="dbody" id="dBody"></div>
+  <div class="tot" id="dFoot"></div>
+</aside>
+
+<style>
+.modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:16px;background:#0d0c0b80}
+.modal.on{display:grid}
+.mbox{width:min(540px,100%);max-height:92vh;overflow-y:auto;background:var(--paper);border:1px solid var(--line)}
+.mart{position:relative;height:230px;background:var(--panel);display:grid;place-items:center}
+.mart::before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:var(--paper)}
+.mart svg{position:relative;width:150px;height:150px}
+.mart .x{position:absolute;top:12px;right:12px}
+.mcont{padding:26px}
+.mcont h3{font-size:30px}
+.mcont p{color:var(--mute);margin:8px 0 4px}
+.opt{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.opt input{width:18px;height:18px;accent-color:var(--beni)}
+.opt span{margin-left:auto;color:var(--mute)}
+.mfoot{display:flex;gap:14px;align-items:center;margin-top:22px}
+.mfoot .btn{flex:1}
+.mfoot .qty{margin:0}
+.mfoot .qty button{width:40px;height:40px}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mName"><div class="mbox">
+  <div class="mart" id="mArt"></div>
+  <div class="mcont">
+    <h3 id="mName"></h3><p id="mDesc"></p>
+    <div id="mOpts"></div>
+    <label class="fld" for="mNote">Notas para la cocina<textarea id="mNote" rows="2" placeholder="Ej. sin chile caribe, salsa aparte"></textarea></label>
+    <div class="mfoot"><div class="qty"><button id="mMinus" aria-label="Menos">−</button><b id="mQty">1</b><button id="mPlus" aria-label="Más">+</button></div><button class="btn red" id="mAdd">Agregar</button></div>
+  </div>
+</div></div>
+
+<style>
+.pay{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:#0d0c0bb0;padding:16px}
+.pay.on{display:grid}
+.paybox{width:min(440px,100%);background:#fff;color:#1b1a18;overflow:hidden;text-align:center;border-radius:4px;--ink:#1b1a18;--paper:#fff}
+.payhead{background:#009ee3;color:#fff;padding:14px;font-weight:700;letter-spacing:.04em}
+.paybody{padding:30px 24px}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid #e5f4fb;border-top-color:#009ee3;margin:0 auto 14px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.okseal{width:64px;height:64px;background:#b3262d;color:#fff;display:grid;place-items:center;margin:0 auto 14px;font-family:var(--serif);font-size:30px;border-radius:3px}
+.onum{font-family:var(--serif);font-size:34px;font-weight:700;letter-spacing:.06em;margin:2px 0 6px}
+.track{display:flex;justify-content:space-between;position:relative;margin:22px 0 10px}
+.track::before{content:"";position:absolute;top:14px;left:16%;right:16%;height:1px;background:#e4ddd0}
+.track div{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:#8a8377;width:33%}
+.track i{width:28px;height:28px;border-radius:50%;background:#fff;border:1px solid #d6cfc2;display:grid;place-items:center;font-style:normal;font-family:var(--serif);font-size:14px}
+.track .done i{background:#b3262d;border-color:#b3262d;color:#fff}
+.track .done{color:#1b1a18;font-weight:700}
+</style>
+<div class="pay" id="pay" role="dialog" aria-modal="true" aria-label="Pago"><div class="paybox"><div class="payhead">Mercado Pago · pago seguro</div><div class="paybody" id="payBody"></div></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s)
+const money=c=>'$'+(c/100).toLocaleString('es-MX',{minimumFractionDigits:0,maximumFractionDigits:2})
+const ART={
+ roll:(a,b,c,top)=>`<svg viewBox="0 0 120 120"><circle cx="60" cy="63" r="48" fill="#000" opacity=".12"/><circle cx="60" cy="60" r="48" fill="${top||'#121a15'}"/><circle cx="60" cy="60" r="40" fill="#fffdf8"/><g fill="#ece4d4">${dots()}</g><circle cx="60" cy="60" r="19" fill="${a}"/><path d="M60 41a19 19 0 0 1 19 19H60z" fill="${b}"/><path d="M41 60a19 19 0 0 0 19 19V60z" fill="${c}"/><ellipse cx="44" cy="30" rx="12" ry="5" fill="#fff" opacity=".4"/></svg>`,
+ fried:(a,b,c)=>`<svg viewBox="0 0 120 120"><circle cx="60" cy="63" r="50" fill="#000" opacity=".12"/><circle cx="60" cy="60" r="50" fill="#c98a33"/><g fill="#e9bb68">${crumbs()}</g><circle cx="60" cy="60" r="36" fill="#fffdf8"/><g fill="#ece4d4">${dots(30)}</g><circle cx="60" cy="60" r="17" fill="${a}"/><path d="M60 43a17 17 0 0 1 17 17H60z" fill="${b}"/><path d="M43 60a17 17 0 0 0 17 17V60z" fill="${c}"/></svg>`,
+ bake:(c='#e9a94a')=>`<svg viewBox="0 0 120 120"><ellipse cx="60" cy="72" rx="52" ry="30" fill="#000" opacity=".12"/><ellipse cx="60" cy="66" rx="52" ry="30" fill="#fffdf8"/><ellipse cx="60" cy="58" rx="48" ry="24" fill="${c}"/><g fill="#b8641a" opacity=".7"><circle cx="40" cy="54" r="5"/><circle cx="66" cy="50" r="6"/><circle cx="80" cy="62" r="4"/><circle cx="52" cy="66" r="4"/></g><path d="M22 58q38 14 76 0" stroke="#6e2a0e" stroke-width="3" fill="none"/></svg>`,
+ bowl:()=>`<svg viewBox="0 0 120 120"><ellipse cx="60" cy="96" rx="44" ry="8" fill="#000" opacity=".12"/><path d="M14 56h92q-4 40-46 40T14 56z" fill="#1b1a18"/><path d="M20 66h80" stroke="#b3262d" stroke-width="3"/><ellipse cx="60" cy="56" rx="46" ry="14" fill="#fffdf8"/><circle cx="44" cy="52" r="8" fill="#8cc47c"/><circle cx="62" cy="48" r="8" fill="#f59a73"/><circle cx="78" cy="54" r="7" fill="#7a4a2a"/><circle cx="54" cy="58" r="6" fill="#e9bb68"/></svg>`,
+ ball:()=>`<svg viewBox="0 0 120 120"><ellipse cx="60" cy="98" rx="38" ry="8" fill="#000" opacity=".12"/><circle cx="60" cy="60" r="38" fill="#fffdf8"/><g fill="#ece4d4">${dots(30)}</g><path d="M30 60a30 30 0 0 0 60 0z" fill="#121a15"/><circle cx="60" cy="52" r="10" fill="#f07a52"/></svg>`,
+ skewer:()=>`<svg viewBox="0 0 120 120"><path d="M14 104L106 16" stroke="#b98a52" stroke-width="5" stroke-linecap="round"/><circle cx="36" cy="82" r="14" fill="#f07a52"/><rect x="47" y="52" width="24" height="20" rx="5" fill="#f3d27a" transform="rotate(-44 59 62)"/><circle cx="82" cy="38" r="14" fill="#f07a52"/></svg>`,
+ nugget:()=>`<svg viewBox="0 0 120 120"><ellipse cx="60" cy="94" rx="44" ry="8" fill="#000" opacity=".12"/><g fill="#c98a33"><ellipse cx="38" cy="74" rx="22" ry="16"/><ellipse cx="78" cy="72" rx="22" ry="16"/><ellipse cx="58" cy="50" rx="22" ry="16"/></g><g fill="#e9bb68">${crumbs(10)}</g></svg>`,
+ chile:()=>`<svg viewBox="0 0 120 120"><ellipse cx="60" cy="96" rx="44" ry="8" fill="#000" opacity=".12"/><path d="M22 70q10-30 52-34q24-2 30 10q-8 30-52 38q-26 4-30-14z" fill="#c98a33"/><g fill="#e9bb68">${crumbs(12)}</g><path d="M96 44q8-10 6-22" stroke="#5f8f3e" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M40 66q20 4 44-14" stroke="#fff1d2" stroke-width="6" stroke-linecap="round" fill="none"/></svg>`,
+ sticks:()=>`<svg viewBox="0 0 120 120"><ellipse cx="60" cy="96" rx="44" ry="8" fill="#000" opacity=".12"/><g fill="#c98a33"><rect x="18" y="40" width="84" height="16" rx="8" transform="rotate(-12 60 48)"/><rect x="18" y="60" width="84" height="16" rx="8" transform="rotate(-4 60 68)"/><rect x="18" y="80" width="84" height="16" rx="8" transform="rotate(6 60 88)"/></g><circle cx="100" cy="74" r="6" fill="#fff1d2"/></svg>`,
+ can:()=>`<svg viewBox="0 0 120 120"><path d="M46 14h28v14l8 12v64q0 6-6 6H44q-6 0-6-6V40l8-12z" fill="#b3262d"/><rect x="46" y="8" width="28" height="8" rx="2" fill="#1b1a18"/><rect x="38" y="58" width="44" height="26" fill="#fffdf8"/><path d="M44 72q16-10 32 0" stroke="#b3262d" stroke-width="3" fill="none"/></svg>`,
+ drink:()=>`<svg viewBox="0 0 120 120"><path d="M36 22h48l-6 86H42z" fill="#ffffff" stroke="#d6cfc2"/><path d="M38 42h44l-5 62H43z" fill="#b8823a"/><rect x="62" y="8" width="6" height="40" fill="#b3262d" rx="3" transform="rotate(12 65 28)"/><ellipse cx="60" cy="42" rx="22" ry="4" fill="#d9a54c"/></svg>`
+}
+function dots(n=40){let s=7,o='';for(let i=0;i<n;i++){s=s*16807%2147483647;const r=24+(s%1000)/1000*14,t=(s%360)*Math.PI/180,x=(60+Math.cos(t)*r).toFixed(1),y=(60+Math.sin(t)*r).toFixed(1);o+=`<ellipse cx="${x}" cy="${y}" rx="3" ry="1.6" transform="rotate(${s%180} ${x} ${y})"/>`}return o}
+function crumbs(n=46){let s=11,o='';for(let i=0;i<n;i++){s=s*16807%2147483647;const r=38+(s%1000)/1000*11,t=(s%360)*Math.PI/180;o+=`<circle cx="${(60+Math.cos(t)*r).toFixed(1)}" cy="${(60+Math.sin(t)*r).toFixed(1)}" r="${2+s%3}"/>`}return o}
+const draw=p=>p.img?`<img class="ph" src="${p.img}" alt="${p.name}" loading="lazy">`:ART[p.art[0]](...p.art.slice(1))
+
+const CATS=[{id:'ent',name:'Entradas',k:'壱'},{id:'nat',name:'Rollos naturales',k:'弐'},{id:'emp',name:'Rollos empanizados',k:'参'},{id:'hor',name:'Rollos horneados',k:'肆'},{id:'beb',name:'Bebidas',k:'伍'}]
+const MENU=[
+ {id:'goh',cat:'ent',name:'Gohan',desc:'Cama de arroz con Philadelphia, tampico y aguacate, coronado con res, camarón y pollo frito.',price:15500,art:['bowl']},
+ {id:'rla',cat:'ent',name:'Roll-A',desc:'Bola de arroz rellena de Philadelphia, camarón, tampico y res.',price:11900,art:['ball']},
+ {id:'bro',cat:'ent',name:'Brochetas de camarón y queso',desc:'Por pieza.',price:4500,art:['skewer']},
+ {id:'chr',cat:'ent',name:'Chiles rellenos',desc:'Por pieza.',price:4500,art:['chile']},
+ {id:'nug',cat:'ent',name:'Nuggets de pollo',desc:'Orden de 3 piezas.',price:7500,art:['nugget']},
+ {id:'deq',cat:'ent',name:'Dedos de queso',desc:'Orden de 3 piezas.',price:7500,art:['sticks']},
+ {id:'hes',cat:'nat',name:'Hiro Especial',desc:'Camarón y cangrejo por dentro; Philadelphia y tampico por fuera, con spicy de cangrejo encima.',price:16500,art:['roll','#f07a52','#ffd1c2','#fff1d2','#e0583a'],tag:'De la casa'},
+ {id:'abs',cat:'nat',name:'Abocado Spicy Roll',desc:'Relleno de camarón, Philadelphia y aguacate, forrado de Philadelphia y aguacate, con spicy de cangrejo, salsa de anguila y trocitos de camarón empanizado encima.',price:18900,art:['roll','#f07a52','#8cc47c','#fff1d2','#6fae5e'],tag:'Favorito'},
+ {id:'hro',cat:'emp',name:'Hiro Roll',desc:'Camarón y cangrejo por dentro; Philadelphia y tampico por fuera.',price:15500,art:['fried','#f07a52','#ffd1c2','#fff1d2']},
+ {id:'cho',cat:'emp',name:'Chon',desc:'Res y camarón por dentro; Philadelphia, queso chihuahua y cangrejo por fuera.',price:16900,art:['fried','#7a4a2a','#f07a52','#fff1d2']},
+ {id:'pan',cat:'emp',name:'Pancho Roll',desc:'Camarón, pollo, tocino y res por dentro, con queso chihuahua por fuera. Se sirve con zanahoria rallada y cebollín.',price:17500,art:['fried','#7a4a2a','#e9bb68','#a8402a'],img:'pansho-roll.jpg',tag:'Foto real'},
+ {id:'ser',cat:'emp',name:'Serranito Roll',desc:'Rollo empanizado gratinado, con tocino y chile serrano encima. Se sirve con zanahoria rallada.',price:17500,art:['fried','#7a4a2a','#8cc47c','#fff1d2'],img:'serranito-roll.jpg',tag:'Foto real'},
+ {id:'tqu',cat:'emp',name:'Tres Quesos',desc:'Rollo empanizado con tres quesos y relleno de res. Se sirve con zanahoria rallada y cebollín. Viene en el Combo 2.',price:17500,art:['fried','#f3d27a','#fff1d2','#e9bb68'],img:'tres-quesos.jpg',tag:'Foto real'},
+ {id:'chi',cat:'emp',name:'Chicken',desc:'Relleno de pollo, Philadelphia y aguacate.',price:13900,art:['fried','#e9bb68','#8cc47c','#fff1d2']},
+ {id:'cgr',cat:'hor',name:'Cangrejito Roll',desc:'Philadelphia, aguacate, pepino y cangrejo por dentro; Philadelphia y camarón por fuera, con topping spicy de cangrejo, salsa de anguila y ajonjolí.',price:18500,art:['bake'],tag:'Nuevo'},
+ {id:'abh',cat:'hor',name:'Abocado Hot',desc:'Philadelphia, pepino y camarón por dentro; Philadelphia y aguacate por fuera, con topping de camarón y tocino, salsa de anguila y ajonjolí.',price:18900,art:['bake','#a9cf7e']},
+ {id:'ban',cat:'hor',name:'Banano Hot',desc:'Aguacate, pepino, Philadelphia y camarón por dentro; Philadelphia y plátano por fuera, con topping de camarón y tocino bañados en salsa de anguila con ajonjolí.',price:19500,art:['bake','#f3d35e']},
+ {id:'tev',cat:'beb',name:'Té (vaso)',desc:'Té preparado de la casa.',price:1200,art:['drink']},
+ {id:'tel',cat:'beb',name:'Té (litro)',desc:'Té preparado de la casa, para compartir.',price:1500,art:['drink']},
+ {id:'ref',cat:'beb',name:'Refresco 600 ml',desc:'Pregunta por los sabores disponibles.',price:3000,art:['can']}
+]
+const COMBOS=[
+ {id:'c1',k:'一',name:'Combo 1',desc:'2 rollos Mar y Tierra + 1 litro de té.',price:15000,art:['fried','#7a4a2a','#f07a52','#fff1d2']},
+ {id:'c2',k:'二',name:'Combo 2',desc:'2 rollos Tres Quesos + 1 litro de té.',price:15000,art:['fried','#f3d27a','#fff1d2','#e9bb68']},
+ {id:'c3',k:'三',name:'Combo 3',desc:'2 rollos Camarón Blue + 1 litro de té.',price:15000,art:['fried','#f07a52','#ffd1c2','#fff1d2']},
+ {id:'c4',k:'四',name:'Combo 4',desc:'1 rollo Mar y Tierra + 1 Guamuchilito + 1 litro de té.',price:16000,art:['fried','#7a4a2a','#f07a52','#8cc47c']},
+ {id:'c5',k:'五',name:'Combo 5',desc:'1 rollo Camarón Blue + 1 Tao Pai + 1 litro de té.',price:15000,art:['fried','#f07a52','#e9bb68','#fff1d2']},
+ {id:'c6',k:'六',name:'Combo 6',desc:'1 rollo Lokochon + 2 brochetas + 1 chile + 1 litro de té.',price:16000,art:['skewer']}
+]
+const EXTRAS=[{id:'tam',name:'Tampico',price:1200},{id:'gua',name:'Guamuchilito',price:1500},{id:'gra',name:'Gratinado',price:1200},{id:'grt',name:'Gratinado (tocino y serrano)',price:1500},{id:'soy',name:'Soya extra',price:300},{id:'may',name:'Mayonesa extra',price:200},{id:'ang',name:'Salsa de anguila',price:200}]
+const ALL=[...MENU,...COMBOS]
+const SHIP=3500
+let cart=[],cat='all',q='',mode='pickup',time='',payMethod='card',orders=[],seq=1041
+try{cart=JSON.parse(localStorage.getItem('hiro.cart')||'[]').filter(l=>ALL.some(p=>p.id===l.id))}catch{cart=[]}
+const save=()=>{try{localStorage.setItem('hiro.cart',JSON.stringify(cart))}catch{}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+
+function renderCats(){
+ $('#cats').innerHTML=[`<button data-c="all" class="${cat==='all'?'on':''}">Todo el menú</button>`,...CATS.map(c=>`<button data-c="${c.id}" class="${cat===c.id?'on':''}">${c.name}</button>`),`<label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" placeholder="Buscar platillo" value="${esc(q)}" aria-label="Buscar en el menú"></label>`].join('')
+}
+function card(p){return `<article class="dish"><div class="art">${draw(p)}${p.tag?`<span class="tag">${p.tag}</span>`:''}${p.out?'<span class="tag out">Agotado hoy</span>':''}</div><div class="body"><div class="dh"><h3>${p.name}</h3><span class="dots"></span><span class="price">${money(p.price)}</span></div><p>${p.desc}</p><button class="add" data-open="${p.id}" ${p.out?'disabled':''} aria-label="Agregar ${p.name}">${p.out?'Agotado':'Agregar +'}</button></div></article>`}
+function renderMenu(){
+ const qq=q.trim().toLowerCase()
+ const html=CATS.filter(c=>cat==='all'||c.id===cat).map(c=>{
+  const list=MENU.filter(p=>p.cat===c.id&&(!qq||(p.name+' '+p.desc).toLowerCase().includes(qq)))
+  return list.length?`<div class="cathead"><span class="k">${c.k}</span><h3>${c.name}</h3><span>${list.length} ${list.length>1?'platillos':'platillo'}</span></div><div class="grid">${list.map(card).join('')}</div>`:''
+ }).join('')
+ $('#menuList').innerHTML=html||'<p class="empty">No encontramos ese platillo. Prueba con «camarón» o «Philadelphia».</p>'
+}
+$('#comboList').innerHTML=COMBOS.map(c=>`<div class="combo"><span class="big" aria-hidden="true">${c.k}</span><span class="lbl">Para compartir</span><b>${c.name}</b><small>${c.desc}</small><div class="row"><span class="price">${money(c.price)}</span><button class="add" data-open="${c.id}" aria-label="Agregar ${c.name}">Agregar +</button></div></div>`).join('')
+
+let cur=null,mq=1
+function openDish(id){
+ cur=ALL.find(p=>p.id===id);mq=1;if(!cur||cur.out)return
+ $('#mArt').innerHTML=draw(cur)+'<button class="x" id="mClose" aria-label="Cerrar">×</button>'
+ $('#mName').textContent=cur.name;$('#mDesc').textContent=cur.desc;$('#mNote').value='';$('#mQty').textContent=1
+ $('#mOpts').innerHTML=cur.cat==='beb'?'':'<span class="lbl2">Extras</span>'+EXTRAS.map(e=>`<label class="opt"><input type="checkbox" value="${e.id}">${e.name}<span>+${money(e.price)}</span></label>`).join('')
+ updM();$('#modal').classList.add('on');$('#mClose').onclick=closeM
+}
+const extrasSel=()=>[...document.querySelectorAll('#mOpts input:checked')].map(i=>EXTRAS.find(e=>e.id===i.value))
+function updM(){const u=cur.price+extrasSel().reduce((t,e)=>t+e.price,0);$('#mAdd').textContent=`Agregar · ${money(u*mq)}`}
+function closeM(){$('#modal').classList.remove('on')}
+$('#mOpts').addEventListener('change',updM)
+$('#mMinus').onclick=()=>{mq=Math.max(1,mq-1);$('#mQty').textContent=mq;updM()}
+$('#mPlus').onclick=()=>{mq=Math.min(20,mq+1);$('#mQty').textContent=mq;updM()}
+$('#mAdd').onclick=()=>{const ex=extrasSel();cart.push({k:Date.now()+'',id:cur.id,qty:mq,extras:ex.map(e=>e.id),note:$('#mNote').value.trim().slice(0,140)});save();closeM();renderCart();openCart()}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()})
+
+const unit=l=>ALL.find(p=>p.id===l.id).price+l.extras.reduce((t,x)=>t+EXTRAS.find(e=>e.id===x).price,0)
+const sub=()=>cart.reduce((t,l)=>t+unit(l)*l.qty,0)
+const slots=()=>{const n=new Date(),o=[];let m=Math.ceil((n.getHours()*60+n.getMinutes()+40)/15)*15;m=Math.max(m,13*60);for(let i=0;i<8&&m<=22*60;i++,m+=15)o.push(`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`);return o.length?o:['13:00','13:15','13:30','13:45']}
+const t12=t=>{const[h,m]=t.split(':').map(Number);return `${h%12||12}:${String(m).padStart(2,'0')} ${h<12?'am':'pm'}`}
+function renderCart(){
+ $('#cartCount').textContent=cart.reduce((t,l)=>t+l.qty,0)
+ if(!cart.length){$('#dBody').innerHTML='<p class="empty">Tu pedido está vacío.<br>Agrega unos rollos del menú.</p>';$('#dFoot').innerHTML=`<a class="btn" href="#menu" id="toMenu" style="width:100%">Ver el menú</a>`;$('#toMenu').onclick=closeCart;return}
+ const ss=slots();if(!ss.includes(time))time=ss[0]
+ $('#dBody').innerHTML=cart.map(l=>{const p=ALL.find(x=>x.id===l.id);const ex=l.extras.map(x=>EXTRAS.find(e=>e.id===x).name);return `<div class="line"><span class="th">${draw(p)}</span><div><b>${p.name}</b><small>${[...ex,l.note].filter(Boolean).map(esc).join(' · ')||money(unit(l))+' c/u'}</small><div class="qty"><button data-dec="${l.k}" aria-label="Quitar uno">−</button><span>${l.qty}</span><button data-inc="${l.k}" aria-label="Agregar uno">+</button></div></div><span class="price">${money(unit(l)*l.qty)}</span></div>`}).join('')+`
+  <span class="lbl2">Entrega</span><div class="seg"><button data-mode="pickup" class="${mode==='pickup'?'on':''}">Recoger en tienda</button><button data-mode="delivery" class="${mode==='delivery'?'on':''}">A domicilio</button></div>
+  <span class="lbl2">Hora</span><div class="times">${ss.map(t=>`<button data-t="${t}" class="${t===time?'on':''}">${t12(t)}</button>`).join('')}</div>
+  ${mode==='delivery'?`<label class="fld" for="addr">Dirección de entrega<input id="addr" placeholder="Calle, número y colonia" autocomplete="street-address"></label>`:''}
+  <label class="fld" for="cName">Nombre<input id="cName" autocomplete="name" placeholder="Nombre y apellido"></label>
+  <label class="fld" for="cPhone">Celular<input id="cPhone" inputmode="tel" autocomplete="tel" placeholder="667 000 0000"></label>
+  <span class="lbl2">Pago</span><div class="seg"><button data-pay="card" class="${payMethod==='card'?'on':''}">Tarjeta en línea</button><button data-pay="cash" class="${payMethod==='cash'?'on':''}">Pago al recibir</button></div>
+  <p class="err" id="err"></p>`
+ const ship=mode==='delivery'?SHIP:0
+ $('#dFoot').innerHTML=`<div><span>Subtotal</span><span>${money(sub())}</span></div>${ship?`<div><span>Envío</span><span>${money(ship)}</span></div>`:''}<div class="big"><span>Total</span><span>${money(sub()+ship)}</span></div><button class="btn red" id="checkout">${payMethod==='card'?`Pagar ${money(sub()+ship)}`:'Confirmar pedido'}</button><p class="secure">${payMethod==='card'?'Tu tarjeta se captura en Mercado Pago; el restaurante nunca la ve.':'Pagas en efectivo o con tarjeta al recibir.'}</p>`
+ $('#checkout').onclick=checkout
+}
+function openCart(){$('#drawer').classList.add('on');$('#scrim').classList.add('on')}
+function closeCart(){$('#drawer').classList.remove('on');$('#scrim').classList.remove('on')}
+$('#openCart').onclick=()=>{renderCart();openCart()}
+$('#closeCart').onclick=closeCart;$('#scrim').onclick=closeCart
+$('#dBody').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return
+ if(b.dataset.inc){cart.find(l=>l.k===b.dataset.inc).qty++}
+ else if(b.dataset.dec){const l=cart.find(x=>x.k===b.dataset.dec);l.qty--;if(!l.qty)cart=cart.filter(x=>x!==l)}
+ else if(b.dataset.mode)mode=b.dataset.mode
+ else if(b.dataset.t)time=b.dataset.t
+ else if(b.dataset.pay)payMethod=b.dataset.pay
+ else return
+ const keep={n:$('#cName')?.value,p:$('#cPhone')?.value,a:$('#addr')?.value};save();renderCart()
+ if($('#cName'))$('#cName').value=keep.n||'';if($('#cPhone'))$('#cPhone').value=keep.p||'';if($('#addr'))$('#addr').value=keep.a||''
+})
+function checkout(){
+ const name=$('#cName').value.trim(),phone=$('#cPhone').value.replace(/\D/g,''),addr=$('#addr')?.value.trim()||''
+ if(!name){$('#err').textContent='Escribe tu nombre.';return}
+ if(phone.length<10){$('#err').textContent='Escribe tu celular a 10 dígitos.';return}
+ if(mode==='delivery'&&addr.length<6){$('#err').textContent='Escribe la dirección de entrega.';return}
+ const total=sub()+(mode==='delivery'?SHIP:0)
+ const o={n:'HS-'+(++seq),name,mode,time,total,paid:payMethod==='card',items:cart.map(l=>({qty:l.qty,name:ALL.find(p=>p.id===l.id).name})),status:'new'}
+ closeCart()
+ if(payMethod==='card'){
+  $('#pay').classList.add('on')
+  $('#payBody').innerHTML=`<div class="spin"></div><b>Procesando tu pago…</b><p style="color:#6f6a62;margin:8px 0 0;font-size:14px">Demostración: aquí se abre el pago seguro de Mercado Pago.</p>`
+  setTimeout(()=>done(o),1800)
+ }else done(o)
+}
+function done(o){
+ orders.unshift(o);cart=[];save();renderCart();renderShop()
+ $('#pay').classList.add('on')
+ $('#payBody').innerHTML=`<div class="okseal">寿</div><b>${o.paid?'Pago aprobado':'Pedido recibido'}</b><div class="onum">${o.n}</div><p style="color:#6f6a62;margin:0">Gracias, ${esc(o.name.split(' ')[0])}. Tu pedido estará ${o.mode==='delivery'?'en camino':'listo para recoger'} a las ${t12(o.time)}.</p>
+  <div class="track"><div class="done"><i>一</i>Recibido</div><div><i>二</i>Preparando</div><div><i>三</i>${o.mode==='delivery'?'En camino':'Listo'}</div></div>
+  <p style="font-size:13px;color:#8a8377;margin:0 0 20px">Total ${money(o.total)} · ${o.paid?'Pagado con tarjeta':'Paga al recibir'}</p>
+  <div style="display:grid;gap:10px"><button class="btn red" id="seeShop">Ver panel del restaurante</button><button class="btn ghost" id="payClose">Cerrar</button></div>`
+ $('#payClose').onclick=()=>$('#pay').classList.remove('on')
+ $('#seeShop').onclick=()=>{$('#pay').classList.remove('on');setView('shop')}
+}
+
+const STAGES=[['new','Nuevos','Empezar a preparar','prep'],['prep','En preparación','Marcar listo','ready'],['ready','Listos','Entregar','done'],['done','Entregados','','']]
+function renderShop(){
+ const today=orders.reduce((t,o)=>t+o.total,0)
+ $('#kpis').innerHTML=[['Pedidos hoy',orders.length],['Vendido hoy',money(today)],['Pagados en línea',orders.filter(o=>o.paid).length],['Ticket promedio',orders.length?money(Math.round(today/orders.length)):'$0']].map(([a,b])=>`<div class="kpi"><small>${a}</small><b>${b}</b></div>`).join('')
+ $('#cols').innerHTML=STAGES.map(([id,t,btn,next])=>{const list=orders.filter(o=>o.status===id);return `<div class="col"><h4>${t}<span>${list.length}</span></h4>${list.map(o=>`<div class="ord"><b><span>${o.n} · ${esc(o.name)}</span><span>${money(o.total)}</span></b><small>${o.items.map(i=>`${i.qty} × ${esc(i.name)}`).join(', ')}</small><span class="pill ${o.paid?'':'p'}">${o.paid?'Pagado':'Paga al recibir'}</span><span class="pill p">${o.mode==='delivery'?'Domicilio':'Recoger'} ${t12(o.time)}</span>${btn?`<button data-adv="${o.n}" data-to="${next}">${btn}</button>`:''}</div>`).join('')||'<p class="empty" style="padding:24px 0;font-size:14px">Sin pedidos</p>'}</div>`}).join('')
+ $('#syncLine').textContent=`Conectado con PROFIT: ${orders.length} pedido${orders.length===1?'':'s'} de hoy ya registrado${orders.length===1?'':'s'} en Pedidos y Ventas, sin capturar nada a mano.`
+}
+$('#cols').addEventListener('click',e=>{const b=e.target.closest('[data-adv]');if(!b)return;orders.find(o=>o.n===b.dataset.adv).status=b.dataset.to;renderShop()})
+function setView(v){$('#clientView').style.display=v==='shop'?'none':'';$('#shopView').classList.toggle('on',v==='shop');$('#vClient').classList.toggle('on',v!=='shop');$('#vShop').classList.toggle('on',v==='shop');$('#vClient').setAttribute('aria-selected',v!=='shop');$('#vShop').setAttribute('aria-selected',v==='shop');window.scrollTo(0,0)}
+$('#vClient').onclick=()=>setView('client');$('#vShop').onclick=()=>setView('shop')
+
+orders=[{n:'HS-1040',name:'Karla Ruiz',mode:'pickup',time:'14:30',total:33400,paid:true,items:[{qty:1,name:'Hiro Especial'},{qty:1,name:'Chon'}],status:'prep'},{n:'HS-1041',name:'Luis Gámez',mode:'delivery',time:'15:00',total:23000,paid:false,items:[{qty:1,name:'Gohan'},{qty:1,name:'Nuggets de pollo'}],status:'new'}]
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openDish(b.dataset.open);const c=e.target.closest('[data-c]');if(c){cat=c.dataset.c;renderCats();renderMenu();document.getElementById('menu').scrollIntoView()}})
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;renderMenu()}})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();closeCart();$('#pay').classList.remove('on')}})
+renderCats();renderMenu();renderCart();renderShop()
+}
+</script>
+</body>
+</html>
